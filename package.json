@@ -1,0 +1,82 @@
+{
+  "name": "mcp-server-plus",
+  "version": "1.0.0",
+  "description": "MCP Server Toolkit — create Model Context Protocol servers in minutes with tools, prompts, resources, auth, middleware, logging, metrics, CLI, and testing helpers.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "mcp-server-plus": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js",
+      "require": "./dist/testing.cjs",
+      "default": "./dist/testing.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts src/testing.ts src/cli.ts --format esm,cjs --dts --clean --sourcemap && node scripts/fix-cli.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "toolkit",
+    "tools",
+    "prompts",
+    "resources",
+    "ai",
+    "llm",
+    "cli",
+    "typescript",
+    "middleware",
+    "streaming"
+  ],
+  "author": "Anil Kumar <anilachary67@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theinfyark/mcp-server-plus.git"
+  },
+  "bugs": {
+    "url": "https://github.com/theinfyark/mcp-server-plus/issues"
+  },
+  "homepage": "https://github.com/theinfyark/mcp-server-plus#readme",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/anilachary"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.3"
+  }
+}
