@@ -165,7 +165,7 @@ console.log(server.metricsSnapshot());
 
 ## Framework Integration
 
-Works with Cursor, Claude Desktop, and any MCP host that supports stdio servers. Point the host at your `node dist/index.js` (or `npm start`) process.
+Works with any MCP host that supports stdio servers. Point the host at your `node dist/index.js` (or `npm start`) process.
 
 Example MCP host config:
 
