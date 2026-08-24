@@ -13,7 +13,7 @@ import type {
   ToolDefinition,
   ToolResult,
 } from "./types.js";
-import { McpKitError } from "./types.js";
+import { AuthError, ForbiddenError, McpKitError } from "./types.js";
 import { createLogger, createMetrics } from "./observability.js";
 import {
   assertAuthorized,
@@ -214,7 +214,11 @@ export class McpKitServer {
       this.metrics.observeTool(name, Date.now() - started, false);
       const message = err instanceof Error ? err.message : String(err);
       this.logger.error("tool.error", name, message);
-      return textResult(message, true);
+      const result = textResult(message, true);
+      if (err instanceof AuthError || err instanceof ForbiddenError) {
+        result.code = err.code;
+      }
+      return result;
     }
   }
 

@@ -138,6 +138,7 @@ server.resource("memo://hello", {
 const server = createServer({
   name: "secure",
   version: "1.0.0",
+  // MCP_API_KEY is the expected secret only. Callers must still send meta.apiKey.
   auth: { apiKey: process.env.MCP_API_KEY, required: true },
 });
 
@@ -228,7 +229,7 @@ Breaking changes land in major versions and are documented in `CHANGELOG.md`.
 | Symptom | Fix |
 |---------|-----|
 | Host can’t start server | Ensure `start()` is called and stdout isn’t polluted with logs |
-| Unauthorized tool calls | Pass `meta.apiKey` / configure host env `MCP_API_KEY` |
+| Unauthorized tool calls | Send `meta.apiKey` (or Bearer). `MCP_API_KEY` is the expected secret only. |
 | Types missing | Import from `mcp-server-plus` and use Node 18+ |
 
 ## Contributing

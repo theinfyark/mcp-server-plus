@@ -54,11 +54,41 @@ describe("mcp-server-plus", () => {
 
     const denied = await callTool(server, "secure-echo", {}, {});
     expect(denied.isError).toBe(true);
+    expect(denied.code).toBe("UNAUTHORIZED");
     expect(expectText(denied)).toMatch(/api key/i);
 
     const allowed = await callTool(server, "secure-echo", {}, { apiKey: "secret" });
     expect(allowed.isError).toBeFalsy();
     expect(expectText(allowed)).toBe("ok");
+  });
+
+  it("does not treat MCP_API_KEY as a client credential", async () => {
+    const prev = process.env.MCP_API_KEY;
+    process.env.MCP_API_KEY = "secret-from-env";
+    try {
+      const server = createServer({
+        name: "secure",
+        version: "1.0.0",
+        auth: { apiKey: process.env.MCP_API_KEY, required: true },
+      });
+      server.tool("ping", { handler: async () => toolResult("ok") });
+
+      const denied = await callTool(server, "ping", {}, {});
+      expect(denied.isError).toBe(true);
+      expect(denied.code).toBe("UNAUTHORIZED");
+
+      const allowed = await callTool(
+        server,
+        "ping",
+        {},
+        { apiKey: "secret-from-env" },
+      );
+      expect(allowed.isError).toBeFalsy();
+      expect(expectText(allowed)).toBe("ok");
+    } finally {
+      if (prev === undefined) delete process.env.MCP_API_KEY;
+      else process.env.MCP_API_KEY = prev;
+    }
   });
 
   it("enforces role-based authorization", async () => {

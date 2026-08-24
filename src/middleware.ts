@@ -1,6 +1,23 @@
 import type { AuthContext, AuthOptions, Middleware, RequestContext, ToolResult } from "./types.js";
 import { AuthError, ForbiddenError } from "./types.js";
 
+function clientCredential(meta: Record<string, unknown>): string {
+  if (typeof meta.apiKey === "string" && meta.apiKey.trim()) {
+    return meta.apiKey.trim();
+  }
+  if (typeof meta.authorization === "string" && meta.authorization.trim()) {
+    return meta.authorization.replace(/^Bearer\s+/i, "").trim();
+  }
+  return "";
+}
+
+/**
+ * Resolve auth from request metadata.
+ *
+ * `MCP_API_KEY` / `options.apiKey` is the **expected** server secret only.
+ * The client must still send `meta.apiKey` or `Authorization: Bearer …`.
+ * The env var is never treated as a client-supplied credential.
+ */
 export function defaultAuth(options: AuthOptions = {}): {
   resolve: (meta: Record<string, unknown>) => Promise<AuthContext>;
 } {
@@ -10,7 +27,17 @@ export function defaultAuth(options: AuthOptions = {}): {
         return options.authenticate(meta);
       }
 
-      if (!options.apiKey) {
+      const expectedKey = options.apiKey || process.env.MCP_API_KEY;
+
+      if (!expectedKey) {
+        if (options.required) {
+          return {
+            authenticated: false,
+            roles: [],
+            scopes: [],
+            claims: {},
+          };
+        }
         return {
           authenticated: true,
           roles: ["anonymous"],
@@ -19,13 +46,8 @@ export function defaultAuth(options: AuthOptions = {}): {
         };
       }
 
-      const provided =
-        (typeof meta.apiKey === "string" && meta.apiKey) ||
-        (typeof meta.authorization === "string" &&
-          meta.authorization.replace(/^Bearer\s+/i, "")) ||
-        process.env.MCP_API_KEY;
-
-      const ok = provided === options.apiKey;
+      const provided = clientCredential(meta);
+      const ok = provided.length > 0 && provided === expectedKey;
       return {
         authenticated: ok,
         subject: ok ? "api-key" : undefined,
