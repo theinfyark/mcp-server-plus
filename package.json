@@ -1,7 +1,7 @@
 {
   "name": "mcp-server-plus",
   "version": "1.1.0",
-  "description": "MCP Server Toolkit — create Model Context Protocol servers in minutes with tools, prompts, resources, auth, middleware, logging, metrics, CLI, and testing helpers.",
+  "description": "MCP Server Toolkit \u2014 create Model Context Protocol servers in minutes with tools, prompts, resources, auth, middleware, logging, metrics, CLI, and testing helpers.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -83,5 +83,12 @@
     "tsup": "^8.5.0",
     "typescript": "^5.8.3",
     "vitest": "^3.2.3"
+  },
+  "overrides": {
+    "esbuild": ">=0.28.1",
+    "nanoid": ">=3.3.18",
+    "postcss": ">=8.5.23",
+    "browserslist": ">=4.28.7",
+    "brace-expansion": ">=2.1.4"
   }
 }
